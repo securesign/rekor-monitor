@@ -15,7 +15,7 @@ func tamperCheckpointRootHash(t *testing.T, checkpointFile string) {
 	t.Helper()
 
 	modifyCheckpointFile(t, checkpointFile, func(lines []string) {
-		lines[2] = lines[2] + "tampered"
+		lines[2] += "tampered"
 	})
 }
 

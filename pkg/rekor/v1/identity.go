@@ -25,6 +25,7 @@ import (
 	"regexp"
 
 	"github.com/go-openapi/runtime"
+	"github.com/go-openapi/swag/conv"
 	"github.com/sigstore/rekor-monitor/pkg/fulcio/extensions"
 	"github.com/sigstore/rekor-monitor/pkg/identity"
 	"github.com/sigstore/rekor-monitor/pkg/notifications"
@@ -92,7 +93,7 @@ func MatchLogEntryCertificateIdentities(logEntryAnon models.LogEntryAnon, uuid s
 		for _, cert := range entryCertificates {
 			match, sub, iss, err := identity.CertMatchesPolicy(cert, monitoredCertID.CertSubject, monitoredCertID.Issuers)
 			if err != nil {
-				return nil, fmt.Errorf("error with policy matching for UUID %s at index %d: %w", uuid, logEntryAnon.LogIndex, err)
+				return nil, fmt.Errorf("error with policy matching for UUID %s at index %d: %w", uuid, conv.Value(logEntryAnon.LogIndex), err)
 			} else if match {
 				matchedEntries = append(matchedEntries, identity.LogEntry{
 					MatchedIdentity:     monitoredCertID.CertSubject,
@@ -113,7 +114,7 @@ func MatchLogEntrySubjects(logEntryAnon models.LogEntryAnon, uuid string, entryS
 	for _, monitoredSub := range monitoredSubjects {
 		regex, err := regexp.Compile(monitoredSub)
 		if err != nil {
-			return nil, fmt.Errorf("error compiling regex for UUID %s at index %d: %w", uuid, logEntryAnon.LogIndex, err)
+			return nil, fmt.Errorf("error compiling regex for UUID %s at index %d: %w", uuid, conv.Value(logEntryAnon.LogIndex), err)
 		}
 		for _, sub := range entrySubjects {
 			if regex.MatchString(sub) {
@@ -136,7 +137,7 @@ func MatchLogEntryOIDs(logEntryAnon models.LogEntryAnon, uuid string, entryCerti
 		for _, cert := range entryCertificates {
 			match, oid, extValue, err := identity.OIDMatchesPolicy(cert, monitoredOID.ObjectIdentifier, monitoredOID.ExtensionValues)
 			if err != nil {
-				return nil, fmt.Errorf("error with policy matching for UUID %s at index %d: %w", uuid, logEntryAnon.LogIndex, err)
+				return nil, fmt.Errorf("error with policy matching for UUID %s at index %d: %w", uuid, conv.Value(logEntryAnon.LogIndex), err)
 			}
 			if match {
 				matchedEntries = append(matchedEntries, identity.LogEntry{

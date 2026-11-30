@@ -58,12 +58,12 @@ kBbmLSGtks4L3qX6yYY0zufBnhC8Ur/iy55GhWP/9A/bY2LhC30M9+RYtw==
 func (b *RekorServerBuilder) Build() *httptest.Server {
 	handler := http.NewServeMux()
 
-	handler.HandleFunc("/api/v1/log/publicKey", func(w http.ResponseWriter, r *http.Request) {
+	handler.HandleFunc("/api/v1/log/publicKey", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/x-pem-file")
 		fmt.Fprint(w, b.publicKey)
 	})
 
-	handler.HandleFunc("/api/v1/log", func(w http.ResponseWriter, r *http.Request) {
+	handler.HandleFunc("/api/v1/log", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		fmt.Fprint(w, b.logJSON)
 	})
@@ -88,7 +88,7 @@ func (b *RekorServerBuilder) Build() *httptest.Server {
 //     is captured as a single line, even if it contains additional "\\n" separators.
 //  4. Calls the provided callback function to modify the lines (e.g., altering the tree size or root hash).
 //  5. Reconstructs the content with the original trailing newline and escaped newline properties.
-//  6. Writes the modified content back to the file with 0644 permissions.
+//  6. Writes the modified content back to the file with 0600 permissions.
 //
 // The number 4 in SplitN is chosen to accommodate the expected checkpoint file format:
 //   - Line 1: Tree ID
@@ -128,7 +128,7 @@ func modifyCheckpointFile(t *testing.T, checkpointFile string, modify func(lines
 		modifiedBytes = append(modifiedBytes, '\n')
 	}
 
-	if err := os.WriteFile(checkpointFile, modifiedBytes, 0644); err != nil {
+	if err := os.WriteFile(checkpointFile, modifiedBytes, 0600); err != nil { //nolint:gosec // The checkpoint path is created under t.TempDir().
 		t.Fatalf("failed to write modified checkpoint: %v", err)
 	}
 }
