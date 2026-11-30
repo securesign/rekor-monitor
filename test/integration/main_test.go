@@ -25,8 +25,7 @@ var binaryPath string
 
 func TestMain(m *testing.M) {
 	if err := buildMonitorCmd(); err != nil {
-		log.Fatal("Unable to build rekor-monitor cli %w", err)
-		os.Exit(1)
+		log.Fatalf("Unable to build rekor-monitor CLI: %v", err)
 	}
 
 	exitVal := m.Run()
@@ -61,7 +60,7 @@ func startLocalTUFServer(ctx context.Context) (*httptest.Server, string) {
 	return tufServer, tufRepoPath
 }
 
-func createCheckpointFile(ctx context.Context, t *testing.T, serverUrl string, initialize bool) string {
+func createCheckpointFile(ctx context.Context, t *testing.T, serverURL string, initialize bool) string {
 	tufServer, tufRepoPath := startLocalTUFServer(ctx)
 	tufRoot := filepath.Join(tufRepoPath, "root.json")
 
@@ -80,7 +79,7 @@ func createCheckpointFile(ctx context.Context, t *testing.T, serverUrl string, i
 		initCmd := exec.CommandContext(ctx, binaryPath,
 			"--once",
 			"--file", checkpointFile,
-			"--url", serverUrl,
+			"--url", serverURL,
 			"--tuf-repository", tufServer.URL,
 			"--tuf-root-path", tufRoot,
 		)
@@ -109,7 +108,7 @@ func findFreePort() (int, error) {
 	return port, nil
 }
 
-func startMonitorCommand(ctx context.Context, checkpointFile string, monitorPort int, serverUrl string, interval string) *exec.Cmd {
+func startMonitorCommand(ctx context.Context, checkpointFile string, monitorPort int, serverURL string, interval string) *exec.Cmd {
 	tufServer, tufRepoPath := startLocalTUFServer(ctx)
 	tufRoot := filepath.Join(tufRepoPath, "root.json")
 
@@ -117,7 +116,7 @@ func startMonitorCommand(ctx context.Context, checkpointFile string, monitorPort
 		"--once=false",
 		"--interval", interval,
 		"--file", checkpointFile,
-		"--url", serverUrl,
+		"--url", serverURL,
 		"--monitor-port", fmt.Sprintf("%d", monitorPort),
 		"--tuf-repository", tufServer.URL,
 		"--tuf-root-path", tufRoot,
@@ -142,7 +141,7 @@ func fetchMetrics(monitorPort int) (string, error) {
 
 	body, err := io.ReadAll(resp.Body)
 
-	return string(body), nil
+	return string(body), err
 }
 
 // Validate logs and metrics against expectations
@@ -157,10 +156,8 @@ func validateLogsAndMetrics(t *testing.T, logs *bytes.Buffer, metricsStr string,
 			if exp.ExpectedErrorType != "" && !strings.Contains(logs.String(), exp.ExpectedErrorType) {
 				t.Errorf("expected error type '%s' not found in logs:\n%s", exp.ExpectedErrorType, logs.String())
 			}
-		} else {
-			if strings.Contains(logs.String(), "error") {
-				t.Errorf("unexpected error found in logs:\n%s", logs.String())
-			}
+		} else if strings.Contains(logs.String(), "error") {
+			t.Errorf("unexpected error found in logs:\n%s", logs.String())
 		}
 
 		failMetric := fmt.Sprintf("log_index_verification_failure %d", exp.ExpectedFailureCount)

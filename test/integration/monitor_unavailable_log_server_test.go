@@ -20,7 +20,7 @@ func TestMonitorWithUnavailableRekorServer(t *testing.T) {
 	}
 
 	var runCmd *exec.Cmd
-	t.Run("start_monitor", func(t *testing.T) {
+	t.Run("start_monitor", func(_ *testing.T) {
 		runCmd = startMonitorCommand(ctx, checkpointFile, monitorPort, unavailableServer, defaultInterval)
 	})
 
