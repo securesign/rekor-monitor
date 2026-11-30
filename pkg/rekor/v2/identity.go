@@ -124,8 +124,8 @@ func extractVerifiers(e *protobuf.Entry) ([]verifier.Verifier, error) {
 	var protoVerifiers []*protobuf.Verifier
 	switch e.GetKind() {
 	case "dsse":
-		dsseEntry := spec.GetDsseV002()
-		for _, s := range dsseEntry.GetSignatures() {
+		dsseEntry := spec.GetDsseV002()               //nolint:staticcheck // Keep reading DSSE v0.0.2 entries already in the log.
+		for _, s := range dsseEntry.GetSignatures() { //nolint:staticcheck // Legacy entries store verifiers in this repeated field.
 			protoVerifiers = append(protoVerifiers, s.GetVerifier())
 		}
 	case "hashedrekord":
