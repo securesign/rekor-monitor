@@ -27,10 +27,8 @@ import (
 
 // GetLogInfo fetches the latest checkpoint for each log shard
 func GetLogInfo(ctx context.Context, rekorClient *client.Rekor) (*models.LogInfo, error) {
-	p := tlog.NewGetLogInfoParamsWithContext(ctx)
-
 	resp, err := util.Retry(ctx, func() (any, error) {
-		return rekorClient.Tlog.GetLogInfo(p)
+		return rekorClient.Tlog.GetLogInfoContext(ctx, &tlog.GetLogInfoParams{})
 	})
 	if err != nil {
 		return nil, err
@@ -66,11 +64,11 @@ func GetEntriesByIndexRange(ctx context.Context, rekorClient *client.Rekor, star
 		slq := models.SearchLogQuery{}
 		slq.LogIndexes = logIndices
 
-		p := entries.NewSearchLogQueryParamsWithContext(ctx)
+		p := &entries.SearchLogQueryParams{}
 		p.SetEntry(&slq)
 
 		resp, err := util.Retry(ctx, func() (any, error) {
-			return rekorClient.Entries.SearchLogQuery(p)
+			return rekorClient.Entries.SearchLogQueryContext(ctx, p)
 		})
 		if err != nil {
 			return nil, err
